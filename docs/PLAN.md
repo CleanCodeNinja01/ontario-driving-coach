@@ -1,0 +1,38 @@
+# How to proceed
+
+Build one local coach that answers Ontario driving questions from handbook text. Do the steps in order. Each step should work before the next one starts.
+
+## Already in place
+
+- Postgres 16 with pgvector and Ollama in `docker-compose.yml`
+- Model settings in `.env.example`: `qwen2.5:7b-instruct`, `nomic-embed-text`, `EMBED_DIM=768`
+- Empty homes for the first service (`services/ai`), the web app (`web`), prompts, evals, and docs
+- Hosted keys stay empty unless you choose to use them
+
+## 1. Prove the local stack
+
+Start the containers, pull both models, and confirm Ollama’s OpenAI-compatible API answers a one-line chat request and returns a 768-dimension embedding. Fix the stack before writing application code.
+
+## 2. Store handbook chunks
+
+Add a schema in Postgres: a source table and a chunk table with a `vector(768)` column and an index suited to the expected corpus size. Ingest a small, clearly sourced slice of Ontario handbook text (one chapter is enough). Record the source title and section with every chunk so answers can cite them. Keep the loader as a script under `services/ai` so you can re-run it.
+
+## 3. One AI service
+
+Put a single HTTP service in `services/ai`. One endpoint is enough: accept a question, embed it, retrieve the nearest chunks, and ask the chat model to answer only from those chunks. The prompt lives in `prompts/`, not inlined as the only copy. If retrieval is empty or weak, the service says it does not have that material.
+
+Do not add a second service, auth, or the Next.js app in this step.
+
+## 4. Evals before the UI
+
+Add a short set of cases in `evals/`: questions the chapter can answer, questions it cannot, and one case that should refuse to invent a rule. Run them against the service and write reports to `evals/reports/` (gitignored). Change the prompt or retrieval only when a case fails for a reason you can name.
+
+## 5. Web app
+
+After the service and evals are stable, add a Next.js app in `web` with one page: a question box, the answer, and the cited sections. The browser talks to `services/ai`. No accounts and no extra screens until that loop is solid.
+
+## Leave for later
+
+- Switching `CHAT_MODEL` or calling OpenAI or Anthropic. The service should read the provider from env so this stays a config change.
+- More handbook chapters, once the ingest script and eval pattern are boring to repeat.
+- Accounts, progress tracking, and practice tests. Those need the answer path to be trustworthy first.
