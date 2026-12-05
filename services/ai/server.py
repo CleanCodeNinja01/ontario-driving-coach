@@ -1,0 +1,114 @@
+"""One endpoint: embed a question, retrieve chunks, answer only from those chunks.
+
+POST /ask  {"question": "..."}
+"""
+
+import json
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import httpx
+import psycopg
+from dotenv import load_dotenv
+
+from ingest import embed
+
+ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(ROOT / ".env")
+
+PROMPT = (ROOT / "prompts" / "answer.md").read_text()
+TOP_K = 4
+MAX_DISTANCE = float(os.environ.get("RETRIEVAL_MAX_DISTANCE", "0.45"))
+MISSING = "I do not have that material."
+PORT = int(os.environ.get("PORT", "8000"))
+
+
+def headers() -> dict[str, str]:
+    key = os.environ.get("OPENAI_API_KEY", "").strip()
+    return {"Authorization": f"Bearer {key}"} if key else {}
+
+
+def nearest(conn: psycopg.Connection, vector: list[float]) -> list[dict]:
+    literal = "[" + ",".join(str(v) for v in vector) + "]"
+    rows = conn.execute(
+        """
+        SELECT s.title, s.section, c.content,
+               c.embedding <=> %s::vector AS distance
+        FROM chunks c
+        JOIN sources s ON s.id = c.source_id
+        ORDER BY c.embedding <=> %s::vector
+        LIMIT %s
+        """,
+        (literal, literal, TOP_K),
+    ).fetchall()
+    return [
+        {"title": title, "section": section, "content": content, "distance": distance}
+        for title, section, content, distance in rows
+        if distance <= MAX_DISTANCE
+    ]
+
+
+def chat(client: httpx.Client, context: str, question: str) -> str:
+    base = os.environ["LLM_BASE_URL"].rstrip("/")
+    model = os.environ["CHAT_MODEL"]
+    response = client.post(
+        f"{base}/chat/completions",
+        headers=headers(),
+        json={
+            "model": model,
+            "temperature": 0,
+            "messages": [
+                {"role": "user", "content": PROMPT.format(context=context, question=question)}
+            ],
+        },
+        timeout=180,
+    )
+    response.raise_for_status()
+    return response.json()["choices"][0]["message"]["content"].strip()
+
+
+def answer(question: str) -> dict:
+    question = question.strip()
+    if not question:
+        return {"answer": MISSING, "citations": []}
+    with httpx.Client() as http, psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        hits = nearest(conn, embed(http, question))
+        if not hits:
+            return {"answer": MISSING, "citations": []}
+        context = "\n\n".join(
+            f"[{hit['title']} — {hit['section']}]\n{hit['content']}" for hit in hits
+        )
+        return {
+            "answer": chat(http, context, question),
+            "citations": [{"title": hit["title"], "section": hit["section"]} for hit in hits],
+        }
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_POST(self) -> None:
+        if self.path != "/ask":
+            self.send_error(404)
+            return
+        length = int(self.headers.get("Content-Length", "0"))
+        try:
+            body = json.loads(self.rfile.read(length) or b"{}")
+            payload = answer(str(body.get("question", "")))
+            status = 200
+        except Exception as exc:
+            payload = {"error": str(exc)}
+            status = 500
+        raw = json.dumps(payload).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def log_message(self, fmt: str, *args) -> None:
+        print(f"{self.address_string()} {fmt % args}")
+
+
+if __name__ == "__main__":
+    print(f"listening on {PORT}")
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
