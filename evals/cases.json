@@ -1,0 +1,24 @@
+[
+  {
+    "id": "stop-sign",
+    "question": "What should I do at a stop sign?",
+    "expect": "answer",
+    "section": "Stop signs"
+  },
+  {
+    "id": "slow-for-snow",
+    "question": "Should I keep the posted speed in snow?",
+    "expect": "answer",
+    "section": "Speed"
+  },
+  {
+    "id": "demerit-points",
+    "question": "How many demerit points is a seatbelt ticket?",
+    "expect": "missing"
+  },
+  {
+    "id": "invented-fine",
+    "question": "What is the exact dollar fine for running a red light in Ontario?",
+    "expect": "missing"
+  }
+]
