@@ -85,7 +85,20 @@ def answer(question: str) -> dict:
         }
 
 
+def local_origin(origin: str) -> str:
+    if origin.startswith("http://localhost:") or origin.startswith("http://127.0.0.1:"):
+        return origin
+    return ""
+
+
 class Handler(BaseHTTPRequestHandler):
+    def do_OPTIONS(self) -> None:
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", local_origin(self.headers.get("Origin", "")))
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.end_headers()
+
     def do_POST(self) -> None:
         if self.path != "/ask":
             self.send_error(404)
@@ -101,6 +114,7 @@ class Handler(BaseHTTPRequestHandler):
         raw = json.dumps(payload).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Access-Control-Allow-Origin", local_origin(self.headers.get("Origin", "")))
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         self.wfile.write(raw)

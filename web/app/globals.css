@@ -1,0 +1,72 @@
+:root {
+  color: #1c1917;
+  background: #f6f3ee;
+  font-family: Georgia, "Iowan Old Style", serif;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 4rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+
+p.lead {
+  margin: 0 0 1.5rem;
+  color: #57534e;
+}
+
+form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+textarea {
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.75rem;
+  border: 1px solid #d6d3d1;
+  border-radius: 0.5rem;
+  background: white;
+  min-height: 6rem;
+  resize: vertical;
+}
+
+button {
+  font: inherit;
+  font-size: 1rem;
+  justify-self: start;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #1c1917;
+  color: #fafaf9;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.answer {
+  margin-top: 2rem;
+}
+
+.answer h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.error {
+  color: #9f1239;
+}
