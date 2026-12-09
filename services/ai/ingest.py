@@ -1,6 +1,6 @@
 """Load markdown sections into Postgres with Ollama embeddings.
 
-Each H2 heading becomes one source section. Re-running replaces that section's chunks.
+The H1 is the source title. Each H2 becomes one section. With no path argument, every file in data/ is loaded. Re-running replaces that section's chunks.
 """
 
 import os
@@ -15,19 +15,21 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
 
-TITLE = "Starter notes"
 EMBED_DIM = int(os.environ.get("EMBED_DIM", "768"))
+DATA = Path(__file__).parent / "data"
 
 
-def sections(markdown: str) -> list[tuple[str, str]]:
+def title_and_sections(markdown: str) -> tuple[str, list[tuple[str, str]]]:
+    heading = re.search(r"^# (.+)$", markdown, flags=re.M)
+    title = heading.group(1).strip() if heading else "Notes"
     parts = re.split(r"^## ", markdown, flags=re.M)
     found = []
     for part in parts[1:]:
-        heading, _, body = part.partition("\n")
+        section, _, body = part.partition("\n")
         text = body.strip()
-        if heading.strip() and text:
-            found.append((heading.strip(), text))
-    return found
+        if section.strip() and text:
+            found.append((section.strip(), text))
+    return title, found
 
 
 def embed(client: httpx.Client, text: str) -> list[float]:
@@ -45,38 +47,47 @@ def embed(client: httpx.Client, text: str) -> list[float]:
     return vector
 
 
+def paths() -> list[Path]:
+    if len(sys.argv) > 1:
+        return [Path(sys.argv[1])]
+    return sorted(DATA.glob("*.md"))
+
+
 def main() -> None:
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "data" / "starter-notes.md"
-    chunks = sections(path.read_text())
-    if not chunks:
-        raise SystemExit(f"no ## sections in {path}")
+    files = paths()
+    if not files:
+        raise SystemExit(f"no markdown in {DATA}")
 
     schema = (Path(__file__).parent / "schema.sql").read_text()
     with httpx.Client() as http, psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         conn.execute(schema)
-        for ordinal, (section, content) in enumerate(chunks):
-            vector = embed(http, content)
-            literal = "[" + ",".join(str(v) for v in vector) + "]"
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    INSERT INTO sources (title, section)
-                    VALUES (%s, %s)
-                    ON CONFLICT (title, section) DO UPDATE SET title = EXCLUDED.title
-                    RETURNING id
-                    """,
-                    (TITLE, section),
-                )
-                source_id = cur.fetchone()[0]
-                cur.execute("DELETE FROM chunks WHERE source_id = %s", (source_id,))
-                cur.execute(
-                    """
-                    INSERT INTO chunks (source_id, ordinal, content, embedding)
-                    VALUES (%s, %s, %s, %s::vector)
-                    """,
-                    (source_id, ordinal, content, literal),
-                )
-            print(f"stored {section}")
+        for path in files:
+            title, chunks = title_and_sections(path.read_text())
+            if not chunks:
+                raise SystemExit(f"no ## sections in {path}")
+            for ordinal, (section, content) in enumerate(chunks):
+                vector = embed(http, content)
+                literal = "[" + ",".join(str(v) for v in vector) + "]"
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO sources (title, section)
+                        VALUES (%s, %s)
+                        ON CONFLICT (title, section) DO UPDATE SET title = EXCLUDED.title
+                        RETURNING id
+                        """,
+                        (title, section),
+                    )
+                    source_id = cur.fetchone()[0]
+                    cur.execute("DELETE FROM chunks WHERE source_id = %s", (source_id,))
+                    cur.execute(
+                        """
+                        INSERT INTO chunks (source_id, ordinal, content, embedding)
+                        VALUES (%s, %s, %s, %s::vector)
+                        """,
+                        (source_id, ordinal, content, literal),
+                    )
+                print(f"stored {title} — {section}")
         conn.commit()
 
 

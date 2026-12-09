@@ -12,6 +12,12 @@
     "section": "Speed"
   },
   {
+    "id": "yellow-light",
+    "question": "What should I do when a traffic light turns yellow?",
+    "expect": "answer",
+    "section": "Traffic lights"
+  },
+  {
     "id": "demerit-points",
     "question": "How many demerit points is a seatbelt ticket?",
     "expect": "missing"
