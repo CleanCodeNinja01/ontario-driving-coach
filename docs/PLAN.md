@@ -6,7 +6,10 @@ Build one local coach that answers Ontario driving questions from handbook text.
 
 - Postgres 16 with pgvector and Ollama in `docker-compose.yml`
 - Model settings in `.env.example`: `qwen2.5:7b-instruct`, `nomic-embed-text`, `EMBED_DIM=768`
-- Empty homes for the first service (`services/ai`), the web app (`web`), prompts, evals, and docs
+- `services/ai` ingests markdown notes and answers `POST /ask` from retrieved chunks
+- `web` is a single page that shows the answer and the cited sections
+- `prompts/answer.md` is the only copy of the answer prompt
+- `evals/cases.json` covers questions the notes can answer, questions they cannot, and a refusal
 - Hosted keys stay empty unless you choose to use them
 
 ## 1. Prove the local stack

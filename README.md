@@ -2,15 +2,15 @@
 
 A local coach for Ontario driving practice. It answers from stored handbook material: Postgres with pgvector holds the text and embeddings, and Ollama runs the chat and embedding models. Nothing is sent to a hosted model unless `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` is set.
 
-Application code is not in this repo yet. The first service will live in `services/ai`; a Next.js app in `web` comes after that.
+Ask a question in the web page. The AI service embeds it, retrieves nearby notes, and answers from those notes using `prompts/answer.md`.
 
 ## Layout
 
 | Path | Role |
 | --- | --- |
 | `docker-compose.yml` | Postgres and Ollama |
-| `services/ai` | AI service (planned) |
-| `web` | Next.js app (planned) |
+| `services/ai` | Ingest script, schema, and the `/ask` service |
+| `web` | Next.js page: question, answer, and cited sections |
 | `prompts` | Prompt files |
 | `evals` | Eval cases; reports go in `evals/reports/` and stay untracked |
 | `docs` | Design notes and ADRs |
@@ -45,5 +45,23 @@ docker compose exec ollama ollama pull nomic-embed-text
 ```
 
 `EMBED_DIM` must match the embedding model (768 for `nomic-embed-text`).
+
+Load the notes, then start the service from `services/ai` so imports resolve:
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r services/ai/requirements.txt
+python services/ai/ingest.py
+cd services/ai && python server.py
+```
+
+`POST /ask` with `{"question": "..."}` listens on `http://127.0.0.1:8000`. In another shell, with the service already running:
+
+```bash
+python evals/run.py
+cd web && npm install && npm run dev
+```
+
+The page is at `http://localhost:3000` and calls the service directly. Set `NEXT_PUBLIC_AI_BASE_URL` if the service is not on port 8000.
 
 Stop the stack with `docker compose down`. The `pgdata` and `ollama` volumes keep the database and downloaded models.
