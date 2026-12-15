@@ -11,6 +11,7 @@ Build one local coach that answers Ontario driving questions from handbook text.
 - `prompts/answer.md` is the only copy of the answer prompt
 - `evals/cases.json` covers questions the notes can answer, questions they cannot, and a refusal
 - Hosted keys stay empty unless you choose to use them
+- `CHAT_PROVIDER` selects Ollama, OpenAI, or Anthropic for answers. Embeddings stay on `LLM_BASE_URL`
 
 ## 1. Prove the local stack
 
@@ -36,6 +37,5 @@ After the service and evals are stable, add a Next.js app in `web` with one page
 
 ## Leave for later
 
-- Switching `CHAT_MODEL` or calling OpenAI or Anthropic. The service should read the provider from env so this stays a config change.
 - More handbook chapters, once the ingest script and eval pattern are boring to repeat.
 - Accounts, progress tracking, and practice tests. Those need the answer path to be trustworthy first.

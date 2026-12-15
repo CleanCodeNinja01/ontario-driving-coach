@@ -44,7 +44,7 @@ docker compose exec ollama ollama pull qwen2.5:7b-instruct
 docker compose exec ollama ollama pull nomic-embed-text
 ```
 
-`EMBED_DIM` must match the embedding model (768 for `nomic-embed-text`).
+`EMBED_DIM` must match the embedding model (768 for `nomic-embed-text`). Embeddings always use `LLM_BASE_URL`. Answers follow `CHAT_PROVIDER`: `ollama` (default), `openai`, or `anthropic`. For OpenAI set `CHAT_BASE_URL` and `OPENAI_API_KEY`. For Anthropic set `ANTHROPIC_API_KEY` and a `CHAT_MODEL` that provider serves. `CHAT_BASE_URL` overrides the chat host when you set it.
 
 Load the notes, then start the service from `services/ai` so imports resolve:
 

@@ -24,9 +24,17 @@ MISSING = "I do not have that material."
 PORT = int(os.environ.get("PORT", "8000"))
 
 
-def headers() -> dict[str, str]:
-    key = os.environ.get("OPENAI_API_KEY", "").strip()
-    return {"Authorization": f"Bearer {key}"} if key else {}
+def chat_provider() -> str:
+    return os.environ.get("CHAT_PROVIDER", "ollama").strip().lower() or "ollama"
+
+
+def chat_base() -> str:
+    override = os.environ.get("CHAT_BASE_URL", "").strip()
+    if override:
+        return override.rstrip("/")
+    if chat_provider() == "anthropic":
+        return "https://api.anthropic.com/v1"
+    return os.environ["LLM_BASE_URL"].rstrip("/")
 
 
 def nearest(conn: psycopg.Connection, vector: list[float]) -> list[dict]:
@@ -50,17 +58,43 @@ def nearest(conn: psycopg.Connection, vector: list[float]) -> list[dict]:
 
 
 def chat(client: httpx.Client, context: str, question: str) -> str:
-    base = os.environ["LLM_BASE_URL"].rstrip("/")
+    provider = chat_provider()
     model = os.environ["CHAT_MODEL"]
+    base = chat_base()
+    prompt = PROMPT.format(context=context, question=question)
+    if provider == "anthropic":
+        key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+        if not key:
+            raise RuntimeError("ANTHROPIC_API_KEY is empty")
+        response = client.post(
+            f"{base}/messages",
+            headers={"x-api-key": key, "anthropic-version": "2023-06-01"},
+            json={
+                "model": model,
+                "max_tokens": 1024,
+                "temperature": 0,
+                "messages": [{"role": "user", "content": prompt}],
+            },
+            timeout=180,
+        )
+        response.raise_for_status()
+        parts = response.json().get("content", [])
+        return "".join(part.get("text", "") for part in parts if part.get("type") == "text").strip()
+    if provider not in {"ollama", "openai"}:
+        raise RuntimeError(f"unknown CHAT_PROVIDER {provider}")
+    headers: dict[str, str] = {}
+    if provider == "openai":
+        key = os.environ.get("OPENAI_API_KEY", "").strip()
+        if not key:
+            raise RuntimeError("OPENAI_API_KEY is empty")
+        headers["Authorization"] = f"Bearer {key}"
     response = client.post(
         f"{base}/chat/completions",
-        headers=headers(),
+        headers=headers,
         json={
             "model": model,
             "temperature": 0,
-            "messages": [
-                {"role": "user", "content": PROMPT.format(context=context, question=question)}
-            ],
+            "messages": [{"role": "user", "content": prompt}],
         },
         timeout=180,
     )
