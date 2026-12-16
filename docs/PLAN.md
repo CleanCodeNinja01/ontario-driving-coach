@@ -12,6 +12,7 @@ Build one local coach that answers Ontario driving questions from handbook text.
 - `evals/cases.json` covers questions the notes can answer, questions they cannot, and a refusal
 - Hosted keys stay empty unless you choose to use them
 - `CHAT_PROVIDER` selects Ollama, OpenAI, or Anthropic for answers. Embeddings stay on `LLM_BASE_URL`
+- Original notes in `services/ai/data` cover stops, speed, signals, and right of way. They are not the official handbook
 
 ## 1. Prove the local stack
 
@@ -37,5 +38,5 @@ After the service and evals are stable, add a Next.js app in `web` with one page
 
 ## Leave for later
 
-- More handbook chapters, once the ingest script and eval pattern are boring to repeat.
+- More original chapters in the same shape as `services/ai/data`, with one answer case and one refusal case each.
 - Accounts, progress tracking, and practice tests. Those need the answer path to be trustworthy first.

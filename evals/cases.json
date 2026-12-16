@@ -26,5 +26,22 @@
     "id": "invented-fine",
     "question": "What is the exact dollar fine for running a red light in Ontario?",
     "expect": "missing"
+  },
+  {
+    "id": "crosswalk",
+    "question": "What should I do when a pedestrian is in a crosswalk?",
+    "expect": "answer",
+    "section": "Pedestrians"
+  },
+  {
+    "id": "siren",
+    "question": "What should I do when I hear a siren approaching?",
+    "expect": "answer",
+    "section": "Emergency vehicles"
+  },
+  {
+    "id": "g2-passengers",
+    "question": "How many passengers may a G2 driver carry at night?",
+    "expect": "missing"
   }
 ]
