@@ -12,7 +12,7 @@ Build one local coach that answers Ontario driving questions from handbook text.
 - `evals/cases.json` covers questions the notes can answer, questions they cannot, and a refusal
 - Hosted keys stay empty unless you choose to use them
 - `CHAT_PROVIDER` selects Ollama, OpenAI, or Anthropic for answers. Embeddings stay on `LLM_BASE_URL`
-- Original notes in `services/ai/data` cover stops, speed, signals, and right of way. They are not the official handbook
+- Original notes in `services/ai/data` cover stops, speed, signals, right of way, and parking. They are not the official handbook
 
 ## 1. Prove the local stack
 

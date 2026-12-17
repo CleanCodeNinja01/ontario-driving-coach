@@ -43,5 +43,16 @@
     "id": "g2-passengers",
     "question": "How many passengers may a G2 driver carry at night?",
     "expect": "missing"
+  },
+  {
+    "id": "uphill-curb",
+    "question": "Which way do I turn the wheels when parking uphill with a curb?",
+    "expect": "answer",
+    "section": "Hills"
+  },
+  {
+    "id": "motorcycle-licence",
+    "question": "What class of licence do I need to ride a motorcycle in Ontario?",
+    "expect": "missing"
   }
 ]
