@@ -54,5 +54,16 @@
     "id": "motorcycle-licence",
     "question": "What class of licence do I need to ride a motorcycle in Ontario?",
     "expect": "missing"
+  },
+  {
+    "id": "two-seconds",
+    "question": "How much space should I leave behind the vehicle ahead in good conditions?",
+    "expect": "answer",
+    "section": "Following distance"
+  },
+  {
+    "id": "blood-alcohol",
+    "question": "What is the legal blood alcohol limit for a fully licensed driver in Ontario?",
+    "expect": "missing"
   }
 ]
