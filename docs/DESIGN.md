@@ -1,0 +1,23 @@
+# Design
+
+One local coach. The browser asks `services/ai`. That service embeds the question, retrieves nearby chunks from Postgres, and asks the chat model to answer only from those chunks.
+
+## Pieces
+
+- `docker-compose.yml` runs Postgres 16 with pgvector and Ollama.
+- `services/ai/ingest.py` reads markdown in `services/ai/data`. The H1 is the source title. Each H2 is one section. Each section is one chunk with an embedding.
+- `services/ai/server.py` serves `GET /health`, `GET /sources`, and `POST /ask`.
+- `prompts/answer.md` is the answer prompt.
+- `web` is one page: a question box, the answer, the cited sections, and the list of stored sections.
+
+## Retrieval
+
+The service takes the four nearest chunks whose cosine distance is at most `RETRIEVAL_MAX_DISTANCE` (default `0.45`). If none remain, it returns that it does not have that material and does not call the chat model.
+
+## Models
+
+Embeddings always use `LLM_BASE_URL` and `EMBED_MODEL`. Answers follow `CHAT_PROVIDER`: `ollama`, `openai`, or `anthropic`. Hosted keys stay empty unless you choose to use them.
+
+## Notes
+
+The files in `services/ai/data` are original practice notes. They are not the official Ontario driver's handbook.

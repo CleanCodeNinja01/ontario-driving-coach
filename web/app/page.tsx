@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 const AI_BASE = process.env.NEXT_PUBLIC_AI_BASE_URL ?? "http://127.0.0.1:8000";
 
@@ -12,12 +12,32 @@ type AskResponse = {
   error?: string;
 };
 
+type SourcesResponse = {
+  sources?: Citation[];
+  error?: string;
+};
+
 export default function Page() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [citations, setCitations] = useState<Citation[]>([]);
+  const [sources, setSources] = useState<Citation[]>([]);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    fetch(`${AI_BASE}/sources`)
+      .then(async (response) => {
+        const payload = (await response.json()) as SourcesResponse;
+        if (!response.ok || payload.error) {
+          throw new Error(payload.error || `The coach returned ${response.status}.`);
+        }
+        setSources(payload.sources ?? []);
+      })
+      .catch(() => {
+        setSources([]);
+      });
+  }, []);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -83,6 +103,18 @@ export default function Page() {
               </ul>
             </>
           ) : null}
+        </section>
+      ) : null}
+      {sources.length > 0 ? (
+        <section className="sources">
+          <h2>Stored sections</h2>
+          <ul>
+            {sources.map((item) => (
+              <li key={`${item.title}-${item.section}`}>
+                {item.title} — {item.section}
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
     </main>

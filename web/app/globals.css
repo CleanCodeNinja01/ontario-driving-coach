@@ -58,11 +58,13 @@ button:disabled {
   cursor: wait;
 }
 
-.answer {
+.answer,
+.sources {
   margin-top: 2rem;
 }
 
-.answer h2 {
+.answer h2,
+.sources h2 {
   font-size: 1rem;
   margin: 0 0 0.5rem;
 }

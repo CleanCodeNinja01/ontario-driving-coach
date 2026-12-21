@@ -1,5 +1,7 @@
-"""One endpoint: embed a question, retrieve chunks, answer only from those chunks.
+"""Ask from stored notes, and report what is stored.
 
+GET  /health
+GET  /sources
 POST /ask  {"question": "..."}
 """
 
@@ -102,6 +104,32 @@ def chat(client: httpx.Client, context: str, question: str) -> str:
     return response.json()["choices"][0]["message"]["content"].strip()
 
 
+def list_sources() -> list[dict]:
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        rows = conn.execute(
+            "SELECT title, section FROM sources ORDER BY title, section"
+        ).fetchall()
+    return [{"title": title, "section": section} for title, section in rows]
+
+
+def health() -> dict:
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        count = conn.execute("SELECT count(*) FROM chunks").fetchone()[0]
+    return {"ok": True, "chunks": count, "chat_provider": chat_provider()}
+
+
+def write_json(handler: BaseHTTPRequestHandler, status: int, payload: dict | list) -> None:
+    raw = json.dumps(payload).encode()
+    handler.send_response(status)
+    handler.send_header("Content-Type", "application/json")
+    handler.send_header(
+        "Access-Control-Allow-Origin", local_origin(handler.headers.get("Origin", ""))
+    )
+    handler.send_header("Content-Length", str(len(raw)))
+    handler.end_headers()
+    handler.wfile.write(raw)
+
+
 def answer(question: str) -> dict:
     question = question.strip()
     if not question:
@@ -130,8 +158,20 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", local_origin(self.headers.get("Origin", "")))
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.end_headers()
+
+    def do_GET(self) -> None:
+        try:
+            if self.path == "/health":
+                write_json(self, 200, health())
+                return
+            if self.path == "/sources":
+                write_json(self, 200, {"sources": list_sources()})
+                return
+            self.send_error(404)
+        except Exception as exc:
+            write_json(self, 500, {"error": str(exc)})
 
     def do_POST(self) -> None:
         if self.path != "/ask":
@@ -145,13 +185,7 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:
             payload = {"error": str(exc)}
             status = 500
-        raw = json.dumps(payload).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Access-Control-Allow-Origin", local_origin(self.headers.get("Origin", "")))
-        self.send_header("Content-Length", str(len(raw)))
-        self.end_headers()
-        self.wfile.write(raw)
+        write_json(self, status, payload)
 
     def log_message(self, fmt: str, *args) -> None:
         print(f"{self.address_string()} {fmt % args}")

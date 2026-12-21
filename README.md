@@ -55,7 +55,7 @@ python services/ai/ingest.py
 cd services/ai && python server.py
 ```
 
-`POST /ask` with `{"question": "..."}` listens on `http://127.0.0.1:8000`. In another shell, with the service already running:
+`POST /ask` with `{"question": "..."}` listens on `http://127.0.0.1:8000`. `GET /health` reports the chunk count. `GET /sources` lists stored titles and sections. The same steps are `make up`, `make ingest`, `make test`, `make serve`, `make eval`, and `make web`. In another shell, with the service already running:
 
 ```bash
 python evals/run.py

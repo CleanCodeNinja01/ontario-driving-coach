@@ -13,6 +13,7 @@ Build one local coach that answers Ontario driving questions from handbook text.
 - Hosted keys stay empty unless you choose to use them
 - `CHAT_PROVIDER` selects Ollama, OpenAI, or Anthropic for answers. Embeddings stay on `LLM_BASE_URL`
 - Original notes in `services/ai/data` cover stops, speed, signals, right of way, parking, and highway driving. They are not the official handbook
+- `GET /health` and `GET /sources` report the store. The page lists stored sections. `make test` checks the markdown loader. Design notes and the first ADR are in `docs/`
 
 ## 1. Prove the local stack
 
@@ -35,6 +36,10 @@ Add a short set of cases in `evals/`: questions the chapter can answer, question
 ## 5. Web app
 
 After the service and evals are stable, add a Next.js app in `web` with one page: a question box, the answer, and the cited sections. The browser talks to `services/ai`. No accounts and no extra screens until that loop is solid.
+
+## 6. Show what is stored
+
+Add `GET /health` and `GET /sources`. The page lists stored sections so you can see which notes the coach can cite. Keep a unit test for the markdown loader. Write the design note and the first ADR. Run ingest, the service, and the evals against the local stack.
 
 ## Leave for later
 
