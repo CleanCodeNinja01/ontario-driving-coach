@@ -41,6 +41,9 @@ def judge(case: dict, payload: dict) -> str | None:
     section = case.get("section")
     if section and section not in sections:
         return f"expected a citation for {section}, got {sections}"
+    forbidden = [name for name in case.get("forbid_sections") or [] if name in sections]
+    if forbidden:
+        return f"cited sections that do not answer the question: {forbidden}"
     return None
 
 
@@ -60,6 +63,9 @@ def main() -> None:
                     "citations": payload.get("citations"),
                 }
             )
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode() if exc.fp else ""
+            results.append({"id": case["id"], "passed": False, "reason": f"{exc} {body}".strip()})
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             results.append({"id": case["id"], "passed": False, "reason": str(exc)})
 

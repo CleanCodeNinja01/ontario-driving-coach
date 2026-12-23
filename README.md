@@ -2,7 +2,7 @@
 
 A local coach for Ontario driving practice. It answers from stored handbook material: Postgres with pgvector holds the text and embeddings, and Ollama runs the chat and embedding models. Nothing is sent to a hosted model unless `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` is set.
 
-Ask a question in the web page. The AI service embeds it, retrieves nearby notes, and answers from those notes using `prompts/answer.md`.
+Ask a question in the web page. The AI service embeds it, retrieves nearby notes, keeps the sections that match the question, and answers from those notes using `prompts/answer.md`.
 
 ## Layout
 

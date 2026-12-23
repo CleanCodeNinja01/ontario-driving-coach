@@ -3,7 +3,8 @@
     "id": "stop-sign",
     "question": "What should I do at a stop sign?",
     "expect": "answer",
-    "section": "Stop signs"
+    "section": "Stop signs",
+    "forbid_sections": ["No parking"]
   },
   {
     "id": "slow-for-snow",

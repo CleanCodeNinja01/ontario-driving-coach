@@ -14,6 +14,7 @@ Build one local coach that answers Ontario driving questions from handbook text.
 - `CHAT_PROVIDER` selects Ollama, OpenAI, or Anthropic for answers. Embeddings stay on `LLM_BASE_URL`
 - Original notes in `services/ai/data` cover stops, speed, signals, right of way, parking, and highway driving. They are not the official handbook
 - `GET /health` and `GET /sources` report the store. The page lists stored sections. `make test` checks the markdown loader. Design notes and the first ADR are in `docs/`
+- Retrieval keeps chunks that match the question words, so a stop-sign question cites Stop signs and not No parking
 
 ## 1. Prove the local stack
 
@@ -40,6 +41,10 @@ After the service and evals are stable, add a Next.js app in `web` with one page
 ## 6. Show what is stored
 
 Add `GET /health` and `GET /sources`. The page lists stored sections so you can see which notes the coach can cite. Keep a unit test for the markdown loader. Write the design note and the first ADR. Run ingest, the service, and the evals against the local stack.
+
+## 7. Cite the section that answers the question
+
+A stop-sign question was retrieving No parking first, because both notes use the words stop and sign. Re-rank the nearest chunks by question-word overlap, drop hits past `RETRIEVAL_MAX_DISTANCE`, and add an eval that fails if No parking is cited for that question. Run the unit tests and the evals.
 
 ## Leave for later
 

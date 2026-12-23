@@ -15,13 +15,15 @@ import psycopg
 from dotenv import load_dotenv
 
 from ingest import embed
+from retrieve import select_hits
 
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
 
 PROMPT = (ROOT / "prompts" / "answer.md").read_text()
-TOP_K = 4
-MAX_DISTANCE = float(os.environ.get("RETRIEVAL_MAX_DISTANCE", "0.45"))
+TOP_K = 8
+MAX_DISTANCE = float(os.environ.get("RETRIEVAL_MAX_DISTANCE", "0.40"))
+MAX_GAP = float(os.environ.get("RETRIEVAL_MAX_GAP", "0.05"))
 MISSING = "I do not have that material."
 PORT = int(os.environ.get("PORT", "8000"))
 
@@ -55,7 +57,6 @@ def nearest(conn: psycopg.Connection, vector: list[float]) -> list[dict]:
     return [
         {"title": title, "section": section, "content": content, "distance": distance}
         for title, section, content, distance in rows
-        if distance <= MAX_DISTANCE
     ]
 
 
@@ -135,7 +136,7 @@ def answer(question: str) -> dict:
     if not question:
         return {"answer": MISSING, "citations": []}
     with httpx.Client() as http, psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-        hits = nearest(conn, embed(http, question))
+        hits = select_hits(question, nearest(conn, embed(http, question)), MAX_DISTANCE, MAX_GAP)
         if not hits:
             return {"answer": MISSING, "citations": []}
         context = "\n\n".join(

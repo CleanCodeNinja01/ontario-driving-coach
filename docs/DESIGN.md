@@ -12,7 +12,7 @@ One local coach. The browser asks `services/ai`. That service embeds the questio
 
 ## Retrieval
 
-The service takes the four nearest chunks whose cosine distance is at most `RETRIEVAL_MAX_DISTANCE` (default `0.45`). If none remain, it returns that it does not have that material and does not call the chat model.
+The service takes the eight nearest chunks, drops any whose cosine distance is above `RETRIEVAL_MAX_DISTANCE` (default `0.40`), then keeps the chunks whose section title and text share the most question words. If no question word matches, it keeps hits within `RETRIEVAL_MAX_GAP` (default `0.05`) of the nearest remaining chunk. If none remain, it returns that it does not have that material and does not call the chat model.
 
 ## Models
 
