@@ -12,7 +12,7 @@ One local coach. The browser asks `services/ai`. That service embeds the questio
 
 ## Retrieval
 
-The service takes the eight nearest chunks, drops any whose cosine distance is above `RETRIEVAL_MAX_DISTANCE` (default `0.40`), then keeps the chunks whose section title and text share the most question words. If no question word matches, it keeps hits within `RETRIEVAL_MAX_GAP` (default `0.05`) of the nearest remaining chunk. If none remain, it returns that it does not have that material and does not call the chat model.
+The service takes the eight nearest chunks, drops any whose cosine distance is above `RETRIEVAL_MAX_DISTANCE` (default `0.40`), then keeps the chunks whose section title and text share the most question words. If no question word matches, it keeps hits within `RETRIEVAL_MAX_GAP` (default `0.05`) of the nearest remaining chunk. If none remain, or the kept sections contain fewer than half of the question words, it returns that it does not have that material and does not call the chat model.
 
 ## Models
 
@@ -20,4 +20,4 @@ Embeddings always use `LLM_BASE_URL` and `EMBED_MODEL`. Answers follow `CHAT_PRO
 
 ## Notes
 
-The files in `services/ai/data` are original practice notes. They are not the official Ontario driver's handbook.
+The files in `services/ai/data` are original practice notes on stops, speed, signals, right of way, parking, highway driving, and night driving. They are not the official Ontario driver's handbook.

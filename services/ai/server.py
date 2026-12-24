@@ -15,7 +15,7 @@ import psycopg
 from dotenv import load_dotenv
 
 from ingest import embed
-from retrieve import select_hits
+from retrieve import select_hits, supported
 
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
@@ -137,7 +137,7 @@ def answer(question: str) -> dict:
         return {"answer": MISSING, "citations": []}
     with httpx.Client() as http, psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         hits = select_hits(question, nearest(conn, embed(http, question)), MAX_DISTANCE, MAX_GAP)
-        if not hits:
+        if not hits or not supported(question, hits):
             return {"answer": MISSING, "citations": []}
         context = "\n\n".join(
             f"[{hit['title']} — {hit['section']}]\n{hit['content']}" for hit in hits

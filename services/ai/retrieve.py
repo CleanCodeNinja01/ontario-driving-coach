@@ -51,6 +51,18 @@ def score(question: str, hit: dict) -> int:
     return title_hits * 3 + body_hits
 
 
+MIN_COVER = 0.5
+
+
+def supported(question: str, hits: list[dict]) -> bool:
+    asked = words(question)
+    if not asked or not hits:
+        return False
+    blob = " ".join(f"{hit['section']} {hit['content']}" for hit in hits).lower()
+    found = sum(1 for word in asked if word in blob)
+    return found / len(asked) >= MIN_COVER
+
+
 def select_hits(
     question: str,
     hits: list[dict],

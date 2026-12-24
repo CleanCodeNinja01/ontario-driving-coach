@@ -66,5 +66,16 @@
     "id": "blood-alcohol",
     "question": "What is the legal blood alcohol limit for a fully licensed driver in Ontario?",
     "expect": "missing"
+  },
+  {
+    "id": "headlights-sunset",
+    "question": "When should I turn on my headlights?",
+    "expect": "answer",
+    "section": "Headlights"
+  },
+  {
+    "id": "night-hours-g2",
+    "question": "How many night driving hours does a G2 driver need?",
+    "expect": "missing"
   }
 ]

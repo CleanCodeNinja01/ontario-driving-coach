@@ -1,6 +1,6 @@
 import unittest
 
-from retrieve import select_hits
+from retrieve import select_hits, supported
 
 
 STOP_SIGN = {
@@ -47,6 +47,19 @@ class SelectHitsTest(unittest.TestCase):
             max_gap=0.05,
         )
         self.assertEqual([hit["section"] for hit in kept], ["Speed"])
+
+    def test_fine_question_is_not_supported_by_traffic_lights(self) -> None:
+        lights = {
+            "title": "Signals",
+            "section": "Traffic lights",
+            "content": "A red light means stop and wait until the light turns green.",
+            "distance": 0.30,
+        }
+        question = "What is the exact dollar fine for running a red light in Ontario?"
+        self.assertFalse(supported(question, [lights]))
+
+    def test_stop_sign_question_is_supported(self) -> None:
+        self.assertTrue(supported("What should I do at a stop sign?", [STOP_SIGN]))
 
     def test_far_hits_are_dropped(self) -> None:
         kept = select_hits(

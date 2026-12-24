@@ -15,6 +15,7 @@ Build one local coach that answers Ontario driving questions from handbook text.
 - Original notes in `services/ai/data` cover stops, speed, signals, right of way, parking, and highway driving. They are not the official handbook
 - `GET /health` and `GET /sources` report the store. The page lists stored sections. `make test` checks the markdown loader. Design notes and the first ADR are in `docs/`
 - Retrieval keeps chunks that match the question words, so a stop-sign question cites Stop signs and not No parking
+- A question is refused when the kept sections cover fewer than half of its question words. Original notes also cover night driving
 
 ## 1. Prove the local stack
 
@@ -46,7 +47,11 @@ Add `GET /health` and `GET /sources`. The page lists stored sections so you can 
 
 A stop-sign question was retrieving No parking first, because both notes use the words stop and sign. Re-rank the nearest chunks by question-word overlap, drop hits past `RETRIEVAL_MAX_DISTANCE`, and add an eval that fails if No parking is cited for that question. Run the unit tests and the evals.
 
+## 8. Refuse a question the kept sections do not cover
+
+A red-light fine question was still retrieving Traffic lights, because the notes mention a red light and not a fine. Refuse when the kept sections contain fewer than half of the question words. Add night-driving notes, one answer case, and one refusal case. Run the unit tests and the evals.
+
 ## Leave for later
 
-- More original chapters in the same shape as `services/ai/data`, with one answer case and one refusal case each.
+- More original chapters in the same shape as `services/ai/data`, with one answer case and one refusal case each. Night driving is already stored.
 - Accounts, progress tracking, and practice tests. Those need the answer path to be trustworthy first.
