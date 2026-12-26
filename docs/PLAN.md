@@ -12,10 +12,11 @@ Build one local coach that answers Ontario driving questions from handbook text.
 - `evals/cases.json` covers questions the notes can answer, questions they cannot, and a refusal
 - Hosted keys stay empty unless you choose to use them
 - `CHAT_PROVIDER` selects Ollama, OpenAI, or Anthropic for answers. Embeddings stay on `LLM_BASE_URL`
-- Original notes in `services/ai/data` cover stops, speed, signals, right of way, parking, and highway driving. They are not the official handbook
+- Original notes in `services/ai/data` cover stops, speed, signals, right of way, parking, highway driving, night driving, and winter. They are not the official handbook
 - `GET /health` and `GET /sources` report the store. The page lists stored sections. `make test` checks the markdown loader. Design notes and the first ADR are in `docs/`
 - Retrieval keeps chunks that match the question words, so a stop-sign question cites Stop signs and not No parking
 - A question is refused when the kept sections cover fewer than half of its question words. Original notes also cover night driving
+- A full ingest removes sections that are no longer in the notes. The page shows whether the coach is reachable and how many sections are stored
 
 ## 1. Prove the local stack
 
@@ -51,7 +52,11 @@ A stop-sign question was retrieving No parking first, because both notes use the
 
 A red-light fine question was still retrieving Traffic lights, because the notes mention a red light and not a fine. Refuse when the kept sections contain fewer than half of the question words. Add night-driving notes, one answer case, and one refusal case. Run the unit tests and the evals.
 
+## 9. Keep the store and the page in step with the notes
+
+Re-running ingest replaced a section's chunks, but a renamed or deleted section stayed in Postgres. A full ingest now removes sections that are no longer in `services/ai/data`. The page shows the health check so you can see the store before you ask. Add winter notes, one answer case, and one refusal case. Run ingest, the unit tests, and the evals.
+
 ## Leave for later
 
-- More original chapters in the same shape as `services/ai/data`, with one answer case and one refusal case each. Night driving is already stored.
+- More original chapters in the same shape as `services/ai/data`, with one answer case and one refusal case each. Night driving and winter are already stored.
 - Accounts, progress tracking, and practice tests. Those need the answer path to be trustworthy first.

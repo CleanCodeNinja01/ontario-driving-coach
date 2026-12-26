@@ -24,8 +24,20 @@ export default function Page() {
   const [sources, setSources] = useState<Citation[]>([]);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [status, setStatus] = useState("Checking the coach…");
 
   useEffect(() => {
+    fetch(`${AI_BASE}/health`)
+      .then(async (response) => {
+        const payload = (await response.json()) as { ok?: boolean; chunks?: number; error?: string };
+        if (!response.ok || payload.error || !payload.ok) {
+          throw new Error(payload.error || "The coach is not ready.");
+        }
+        setStatus(`${payload.chunks ?? 0} sections stored.`);
+      })
+      .catch(() => {
+        setStatus("The coach could not be reached.");
+      });
     fetch(`${AI_BASE}/sources`)
       .then(async (response) => {
         const payload = (await response.json()) as SourcesResponse;
@@ -73,6 +85,7 @@ export default function Page() {
     <main>
       <h1>Ontario Driving Coach</h1>
       <p className="lead">Ask from the notes that are stored locally.</p>
+      <p className={status === "The coach could not be reached." ? "status error" : "status"}>{status}</p>
       <form onSubmit={onSubmit}>
         <label htmlFor="question">Question</label>
         <textarea

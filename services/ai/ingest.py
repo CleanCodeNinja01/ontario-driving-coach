@@ -53,6 +53,23 @@ def paths() -> list[Path]:
     return sorted(DATA.glob("*.md"))
 
 
+def sections_in(files: list[Path]) -> set[tuple[str, str]]:
+    found: set[tuple[str, str]] = set()
+    for path in files:
+        title, chunks = title_and_sections(path.read_text())
+        for section, _content in chunks:
+            found.add((title, section))
+    return found
+
+
+def prune(conn: psycopg.Connection, keep: set[tuple[str, str]]) -> None:
+    rows = conn.execute("SELECT id, title, section FROM sources").fetchall()
+    for source_id, title, section in rows:
+        if (title, section) not in keep:
+            conn.execute("DELETE FROM sources WHERE id = %s", (source_id,))
+            print(f"removed {title} — {section}")
+
+
 def main() -> None:
     files = paths()
     if not files:
@@ -88,6 +105,8 @@ def main() -> None:
                         (source_id, ordinal, content, literal),
                     )
                 print(f"stored {title} — {section}")
+        if len(sys.argv) == 1:
+            prune(conn, sections_in(files))
         conn.commit()
 
 

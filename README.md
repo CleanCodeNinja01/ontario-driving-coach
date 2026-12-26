@@ -62,6 +62,6 @@ python evals/run.py
 cd web && npm install && npm run dev
 ```
 
-The page is at `http://localhost:3000` and calls the service directly. Set `NEXT_PUBLIC_AI_BASE_URL` if the service is not on port 8000.
+The page is at `http://localhost:3000` and calls the service directly. It shows whether the coach is reachable and how many sections are stored. Set `NEXT_PUBLIC_AI_BASE_URL` if the service is not on port 8000. A full `python services/ai/ingest.py` removes sections that are no longer in `services/ai/data`.
 
 Stop the stack with `docker compose down`. The `pgdata` and `ollama` volumes keep the database and downloaded models.

@@ -77,5 +77,16 @@
     "id": "night-hours-g2",
     "question": "How many night driving hours does a G2 driver need?",
     "expect": "missing"
+  },
+  {
+    "id": "skid-on-ice",
+    "question": "What should I do if the vehicle skids on ice?",
+    "expect": "answer",
+    "section": "Ice"
+  },
+  {
+    "id": "winter-tire-rebate",
+    "question": "How much is the winter tire insurance rebate in Ontario?",
+    "expect": "missing"
   }
 ]

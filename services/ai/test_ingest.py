@@ -1,6 +1,9 @@
 import unittest
 
-from ingest import title_and_sections
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from ingest import sections_in, title_and_sections
 
 
 class TitleAndSectionsTest(unittest.TestCase):
@@ -17,6 +20,12 @@ class TitleAndSectionsTest(unittest.TestCase):
         title, sections = title_and_sections("# Notes\n\n## Blank\n\n## Speed\n\nSlow down.\n")
         self.assertEqual(title, "Notes")
         self.assertEqual(sections, [("Speed", "Slow down.")])
+
+    def test_sections_in_collects_title_and_section_pairs(self) -> None:
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "winter.md"
+            path.write_text("# Winter\n\n## Ice\n\nSlow down.\n")
+            self.assertEqual(sections_in([path]), {("Winter", "Ice")})
 
 
 if __name__ == "__main__":

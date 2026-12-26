@@ -5,10 +5,10 @@ One local coach. The browser asks `services/ai`. That service embeds the questio
 ## Pieces
 
 - `docker-compose.yml` runs Postgres 16 with pgvector and Ollama.
-- `services/ai/ingest.py` reads markdown in `services/ai/data`. The H1 is the source title. Each H2 is one section. Each section is one chunk with an embedding.
+- `services/ai/ingest.py` reads markdown in `services/ai/data`. The H1 is the source title. Each H2 is one section. Each section is one chunk with an embedding. A full ingest removes stored sections that are no longer in those files.
 - `services/ai/server.py` serves `GET /health`, `GET /sources`, and `POST /ask`.
 - `prompts/answer.md` is the answer prompt.
-- `web` is one page: a question box, the answer, the cited sections, and the list of stored sections.
+- `web` is one page: a health line, a question box, the answer, the cited sections, and the list of stored sections.
 
 ## Retrieval
 
@@ -20,4 +20,4 @@ Embeddings always use `LLM_BASE_URL` and `EMBED_MODEL`. Answers follow `CHAT_PRO
 
 ## Notes
 
-The files in `services/ai/data` are original practice notes on stops, speed, signals, right of way, parking, highway driving, and night driving. They are not the official Ontario driver's handbook.
+The files in `services/ai/data` are original practice notes on stops, speed, signals, right of way, parking, highway driving, night driving, and winter. They are not the official Ontario driver's handbook.

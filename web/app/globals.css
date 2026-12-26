@@ -21,6 +21,11 @@ h1 {
 }
 
 p.lead {
+  margin: 0 0 0.5rem;
+  color: #57534e;
+}
+
+p.status {
   margin: 0 0 1.5rem;
   color: #57534e;
 }
