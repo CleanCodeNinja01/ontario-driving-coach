@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Ontario Driving Coach",
-  description: "Ask a driving question and see the cited sections.",
+  description: "Ask a driving question, practise a section, or read the stored notes.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

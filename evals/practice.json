@@ -1,0 +1,50 @@
+[
+  {
+    "id": "stop-sign",
+    "question": "What should I do at a stop sign?",
+    "title": "Starter notes",
+    "section": "Stop signs"
+  },
+  {
+    "id": "yellow-light",
+    "question": "What should I do when a traffic light turns yellow?",
+    "title": "Signals",
+    "section": "Traffic lights"
+  },
+  {
+    "id": "crosswalk",
+    "question": "What should I do when a pedestrian is in a crosswalk?",
+    "title": "Right of way",
+    "section": "Pedestrians"
+  },
+  {
+    "id": "headlights",
+    "question": "When should I turn on my headlights?",
+    "title": "Night driving",
+    "section": "Headlights"
+  },
+  {
+    "id": "ice",
+    "question": "What should I do if the vehicle skids on ice?",
+    "title": "Winter",
+    "section": "Ice"
+  },
+  {
+    "id": "seatbelt",
+    "question": "Who is responsible for a passenger under 16 wearing a seatbelt?",
+    "title": "Occupants",
+    "section": "Seatbelts"
+  },
+  {
+    "id": "railway",
+    "question": "What should I do at a railway crossing when the lights flash?",
+    "title": "Crossings",
+    "section": "Railway crossings"
+  },
+  {
+    "id": "cyclist",
+    "question": "What should I do before I open a door beside a bike lane?",
+    "title": "Sharing the road",
+    "section": "Cyclists"
+  }
+]

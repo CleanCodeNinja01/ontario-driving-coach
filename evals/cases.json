@@ -88,5 +88,28 @@
     "id": "winter-tire-rebate",
     "question": "How much is the winter tire insurance rebate in Ontario?",
     "expect": "missing"
+  },
+  {
+    "id": "seatbelt-child",
+    "question": "Who is responsible for a passenger under 16 wearing a seatbelt?",
+    "expect": "answer",
+    "section": "Seatbelts"
+  },
+  {
+    "id": "railway-flashing",
+    "question": "What should I do at a railway crossing when the lights flash?",
+    "expect": "answer",
+    "section": "Railway crossings"
+  },
+  {
+    "id": "cyclist-door",
+    "question": "What should I do before I open a door beside a bike lane?",
+    "expect": "answer",
+    "section": "Cyclists"
+  },
+  {
+    "id": "g1-supervisor",
+    "question": "Does a G1 driver need a fully licensed supervisor in the front seat?",
+    "expect": "missing"
   }
 ]

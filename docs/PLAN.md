@@ -17,6 +17,8 @@ Build one local coach that answers Ontario driving questions from handbook text.
 - Retrieval keeps chunks that match the question words, so a stop-sign question cites Stop signs and not No parking
 - A question is refused when the kept sections cover fewer than half of its question words. Original notes also cover night driving
 - A full ingest removes sections that are no longer in the notes. The page shows whether the coach is reachable and how many sections are stored
+- Original notes also cover occupants, sharing the road, and crossings
+- The page has Ask, Practice, and Notes. Cited sections and stored notes can be read. Practice questions live in `evals/practice.json`
 
 ## 1. Prove the local stack
 
@@ -56,7 +58,11 @@ A red-light fine question was still retrieving Traffic lights, because the notes
 
 Re-running ingest replaced a section's chunks, but a renamed or deleted section stayed in Postgres. A full ingest now removes sections that are no longer in `services/ai/data`. The page shows the health check so you can see the store before you ask. Add winter notes, one answer case, and one refusal case. Run ingest, the unit tests, and the evals.
 
+## 10. Finish the local coach
+
+Add the remaining original chapters for occupants, sharing the road, and crossings. Let the page read a stored section, practise a question, and then show the notes for that section. `GET /health` reports whether the chat model is reachable. `make start` brings up the stack, pulls the models, and loads the notes.
+
 ## Leave for later
 
-- More original chapters in the same shape as `services/ai/data`, with one answer case and one refusal case each. Night driving and winter are already stored.
-- Accounts, progress tracking, and practice tests. Those need the answer path to be trustworthy first.
+- Accounts and saved progress. The local coach does not need them to ask, practise, or read the notes.
+- A sourced official handbook chapter, if you have text you are allowed to store.

@@ -14,4 +14,4 @@ Keep one HTTP service in `services/ai`. Ingest is a script in the same folder. T
 
 ## Consequences
 
-`POST /ask` is the answer path. `GET /health` and `GET /sources` report whether the store is ready. Accounts, progress, and practice tests wait until that path is trustworthy.
+`POST /ask` is the answer path. `GET /health`, `GET /sources`, and `GET /practice` support the page. Practice stays on that page and reads the stored section. Accounts wait.

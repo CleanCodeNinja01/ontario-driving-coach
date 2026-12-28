@@ -2,6 +2,7 @@
 
 GET  /health
 GET  /sources
+GET  /practice
 POST /ask  {"question": "..."}
 """
 
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
 
 PROMPT = (ROOT / "prompts" / "answer.md").read_text()
+PRACTICE = json.loads((ROOT / "evals" / "practice.json").read_text())
 TOP_K = 8
 MAX_DISTANCE = float(os.environ.get("RETRIEVAL_MAX_DISTANCE", "0.40"))
 MAX_GAP = float(os.environ.get("RETRIEVAL_MAX_GAP", "0.05"))
@@ -108,15 +110,40 @@ def chat(client: httpx.Client, context: str, question: str) -> str:
 def list_sources() -> list[dict]:
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         rows = conn.execute(
-            "SELECT title, section FROM sources ORDER BY title, section"
+            """
+            SELECT s.title, s.section, c.content
+            FROM sources s
+            JOIN chunks c ON c.source_id = s.id
+            ORDER BY s.title, s.section, c.ordinal
+            """
         ).fetchall()
-    return [{"title": title, "section": section} for title, section in rows]
+    return [
+        {"title": title, "section": section, "content": content}
+        for title, section, content in rows
+    ]
+
+
+def ollama_ready() -> bool:
+    base = os.environ["LLM_BASE_URL"].rstrip("/")
+    root = base[:-3] if base.endswith("/v1") else base
+    try:
+        response = httpx.get(f"{root}/api/tags", timeout=3)
+        response.raise_for_status()
+        return True
+    except httpx.HTTPError:
+        return False
 
 
 def health() -> dict:
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         count = conn.execute("SELECT count(*) FROM chunks").fetchone()[0]
-    return {"ok": True, "chunks": count, "chat_provider": chat_provider()}
+    model_ready = ollama_ready()
+    return {
+        "ok": model_ready and count > 0,
+        "chunks": count,
+        "chat_provider": chat_provider(),
+        "model_ready": model_ready,
+    }
 
 
 def write_json(handler: BaseHTTPRequestHandler, status: int, payload: dict | list) -> None:
@@ -169,6 +196,9 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if self.path == "/sources":
                 write_json(self, 200, {"sources": list_sources()})
+                return
+            if self.path == "/practice":
+                write_json(self, 200, {"questions": PRACTICE})
                 return
             self.send_error(404)
         except Exception as exc:

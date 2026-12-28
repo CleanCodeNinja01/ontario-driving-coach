@@ -1,9 +1,15 @@
 PYTHON ?= .venv/bin/python
 
-.PHONY: up down ingest test serve eval web
+.PHONY: up down ingest test serve eval web start
 
 up:
 	docker compose up -d
+
+start: up
+	docker compose exec -T ollama ollama pull qwen2.5:7b-instruct
+	docker compose exec -T ollama ollama pull nomic-embed-text
+	$(MAKE) ingest
+	@echo "Start the service with make serve, then make web in another shell."
 
 down:
 	docker compose down
